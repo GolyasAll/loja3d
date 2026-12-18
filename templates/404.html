@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% from "_brand.html" import brand_link with context %}
 {% block content %}
-<main class="wrap estreito" style="text-align:center;padding-top:20vh">
+<header class="top">
+  {{ brand_link() }}
+  <a class="nav-link" href="{{ url_for('index') }}">Voltar à loja</a>
+</header>
+<main class="wrap estreito not-found">
   <h1>Página não encontrada</h1>
   <p class="vazio">O endereço não existe ou foi removido.</p>
   <a class="btn" href="{{ url_for('index') }}">Voltar à loja</a>

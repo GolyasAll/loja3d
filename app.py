@@ -47,7 +47,7 @@ app.config.update(
 )
 
 ADMIN_HASH = generate_password_hash(ADMIN_PASSWORD)
-LOJA = os.environ.get("LOJA_NOME", "Camada Fina")
+LOJA = os.environ.get("LOJA_NOME", "Forma & Luz 3D")
 WHATSAPP = os.environ.get("WHATSAPP", "")
 
 tentativas = {}  # ip -> (falhas, bloqueado_até)

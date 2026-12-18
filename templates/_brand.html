@@ -1,0 +1,9 @@
+{% macro brand_link() -%}
+<a class="brand" href="{{ url_for('index') }}" aria-label="{{ loja }} — início">
+  <img src="{{ url_for('static', filename='brand/forma-luz-emblema.png') }}" alt="">
+  <span class="brand-copy">
+    <strong>{{ loja }}</strong>
+    <small>Peças 3D com propósito</small>
+  </span>
+</a>
+{%- endmacro %}

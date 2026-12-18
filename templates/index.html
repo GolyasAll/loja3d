@@ -1,23 +1,21 @@
 {% extends "base.html" %}
+{% from "_brand.html" import brand_link with context %}
 {% block content %}
 <header class="top">
-  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
+  {{ brand_link() }}
   <form class="busca" method="get" action="{{ url_for('index') }}#produtos">
     {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
     <input type="search" name="q" value="{{ q }}" placeholder="Buscar peça" aria-label="Buscar peça">
   </form>
 </header>
 
-<section class="hero">
-  <div class="hero-txt">
-    <h1>Peças impressas<br>camada por camada.</h1>
-    <p>Utilidades, decoração e projetos sob medida, feitos em impressora 3D e entregues prontos para usar.</p>
-    <a class="btn" href="#produtos">Ver produtos</a>
+<section class="hero-brand">
+  <div class="hero-art">
+    <img src="{{ url_for('static', filename='brand/forma-luz-banner.png') }}" alt="Forma & Luz 3D — Peças 3D com propósito">
   </div>
-  <div class="printer" id="printer" aria-hidden="true">
-    <div class="stack" id="stack"></div>
-    <div class="nozzle" id="nozzle"></div>
-    <div class="bed"></div>
+  <div class="hero-caption">
+    <p>Peças autorais para decorar, organizar e iluminar o cotidiano.</p>
+    <a class="btn" href="#produtos">Explorar coleção <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -48,5 +46,8 @@
   <p class="vazio">{% if q or cat %}Nenhuma peça encontrada. Tente outra busca ou veja tudo.{% else %}Os primeiros produtos aparecem aqui assim que forem cadastrados.{% endif %}</p>
   {% endif %}
 </main>
-<footer class="foot">{{ loja }} · impressão 3D</footer>
+<footer class="foot">
+  <img src="{{ url_for('static', filename='brand/forma-luz-emblema.png') }}" alt="">
+  <span>{{ loja }} · Peças 3D com propósito</span>
+</footer>
 {% endblock %}

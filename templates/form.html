@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_brand.html" import brand_link with context %}
 {% block title %}{{ 'Editar' if p else 'Novo' }} produto — {{ loja }}{% endblock %}
 {% block content %}
 <header class="top">
-  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
-  <a class="voltar" href="{{ url_for('admin') }}">Voltar ao painel</a>
+  {{ brand_link() }}
+  <a class="nav-link" href="{{ url_for('admin') }}">Voltar ao painel</a>
 </header>
 <main class="wrap estreito">
   <h1>{{ 'Editar produto' if p else 'Novo produto' }}</h1>

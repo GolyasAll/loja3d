@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_brand.html" import brand_link with context %}
 {% block title %}{{ p.nome }} — {{ loja }}{% endblock %}
 {% block content %}
 <header class="top">
-  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
-  <a class="voltar" href="{{ url_for('index') }}#produtos">Voltar aos produtos</a>
+  {{ brand_link() }}
+  <a class="nav-link" href="{{ url_for('index') }}#produtos">Voltar à coleção</a>
 </header>
 <main class="wrap detalhe">
   <div class="galeria">

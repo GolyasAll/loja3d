@@ -35,35 +35,6 @@
     dlg.classList.remove('tremer'); void dlg.offsetWidth; dlg.classList.add('tremer');
   });
 
-  /* ---- hero: peça sendo impressa ---- */
-  const stack = document.getElementById('stack');
-  if (stack) {
-    const total = 34, reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const largura = i => {               // perfil de um vaso
-      const t = i / (total - 1);
-      return 38 + 30 * Math.sin(t * Math.PI * 1.15) * (1 - t * .35) + 10 * Math.sin(t * 14);
-    };
-    const printer = document.getElementById('printer'), nozzle = document.getElementById('nozzle');
-    for (let i = 0; i < total; i++) {
-      const l = document.createElement('div');
-      l.className = 'layer';
-      l.style.width = largura(i) + '%';
-      l.style.animationDelay = reduzido ? '0s' : (.5 + i * .09) + 's';
-      stack.appendChild(l);
-    }
-    if (!reduzido) {
-      const camada = stack.firstElementChild;
-      const estilo = getComputedStyle(camada);
-      const passo = parseFloat(estilo.height) + parseFloat(estilo.marginTop);
-      let i = 0;
-      const t0 = setInterval(() => {
-        nozzle.style.bottom = (12 + i * passo) + 'px';
-        if (++i > total) { clearInterval(t0); nozzle.classList.add('fim'); }
-      }, 90);
-      nozzle.style.bottom = '12px';
-    } else nozzle.classList.add('fim');
-  }
-
   /* ---- galeria do produto ---- */
   const foto = document.getElementById('foto-principal');
   document.querySelectorAll('.mini').forEach(b => b.addEventListener('click', () => {
