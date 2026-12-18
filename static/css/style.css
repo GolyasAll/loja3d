@@ -100,6 +100,16 @@ input:focus,textarea:focus{outline:2px solid var(--filamento);border-color:trans
 .linha-info span{color:var(--tinta2);font-size:.9rem}
 .form h1,.estreito h1{margin-bottom:1.2rem;font-size:2.2rem}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.category-field{margin-bottom:1rem}
+.category-field .lbl{margin-bottom:.3rem}
+.tag-editor{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;min-height:48px;padding:.35rem .55rem;border:1px solid var(--linha);border-radius:8px;background:var(--papel)}
+.tag-editor:focus-within{outline:2px solid var(--filamento);border-color:transparent}
+.tag-list{display:contents}
+.tag-item{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .35rem .2rem .65rem;border:1px solid var(--linha);border-radius:99px;background:var(--branco);font-size:.88rem;line-height:1.4}
+.tag-remove{padding:0;border:0;background:none;color:var(--tinta2);font:inherit;font-size:1.1rem;line-height:1;cursor:pointer}
+.tag-remove:hover{color:var(--perigo)}
+.tag-input{flex:1;min-width:180px;width:auto!important;padding:.35rem!important;border:0!important;outline:0!important;background:transparent!important}
+.field-help{display:block;margin-top:.35rem;color:var(--tinta2);font-size:.82rem}
 .fotos-atuais,.previas{display:flex;gap:.6rem;flex-wrap:wrap;margin:.3rem 0 1rem}
 .foto{position:relative;width:92px;height:92px;transition:opacity .25s,transform .25s}
 .foto.sai{opacity:0;transform:scale(.8)}

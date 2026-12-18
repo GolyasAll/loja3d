@@ -94,4 +94,66 @@
       previas.appendChild(im);
     });
   });
+
+  /* ---- admin: categorias em tags ---- */
+  const categoryInput = document.getElementById('category-input');
+  if (categoryInput) {
+    const categoryList = document.getElementById('category-list');
+    const categoryValues = document.getElementById('category-values');
+    let categories = [...categoryList.querySelectorAll('.tag-item > span')]
+      .map(tag => tag.textContent.trim());
+
+    const renderCategories = () => {
+      categoryList.replaceChildren();
+      categories.forEach((category, index) => {
+        const tag = document.createElement('span');
+        tag.className = 'tag-item';
+        const name = document.createElement('span');
+        name.textContent = category;
+        const remove = document.createElement('button');
+        remove.className = 'tag-remove';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Remover categoria ${category}`);
+        remove.addEventListener('click', () => {
+          categories.splice(index, 1);
+          renderCategories();
+          categoryInput.focus();
+        });
+        tag.append(name, remove);
+        categoryList.appendChild(tag);
+      });
+      categoryValues.value = categories.join(', ');
+    };
+
+    const addCategories = value => {
+      value.split(',').map(category => category.trim()).filter(Boolean).forEach(category => {
+        if (!categories.some(existing => existing.toLowerCase() === category.toLowerCase())) {
+          categories.push(category);
+        }
+      });
+      renderCategories();
+    };
+
+    categoryInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ',') {
+        event.preventDefault();
+        addCategories(categoryInput.value);
+        categoryInput.value = '';
+      } else if (event.key === 'Backspace' && !categoryInput.value && categories.length) {
+        categories.pop();
+        renderCategories();
+      }
+    });
+    categoryInput.addEventListener('input', () => {
+      if (!categoryInput.value.includes(',')) return;
+      const parts = categoryInput.value.split(',');
+      categoryInput.value = parts.pop();
+      addCategories(parts.join(','));
+    });
+    categoryInput.form.addEventListener('submit', () => {
+      if (categoryInput.value.trim()) addCategories(categoryInput.value);
+    });
+    renderCategories();
+  }
 })();
