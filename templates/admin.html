@@ -18,7 +18,7 @@
     {% for p in produtos %}
     <div class="linha">
       <div class="mini-thumb">{% if p.capa %}<img src="{{ url_for('static', filename='uploads/' ~ p.capa) }}" alt="">{% else %}<span class="sem-foto"></span>{% endif %}</div>
-      <div class="linha-info"><strong>{{ p.nome }}</strong><span>{{ p.preco | brl }}{% if p.categoria %} · {{ p.categoria }}{% endif %}</span></div>
+      <div class="linha-info"><strong>{{ p.nome }}</strong><span>{{ p.preco | brl }}{% if p.categorias %} · {{ p.categorias|join(', ') }}{% endif %}</span></div>
       <div class="row">
         <a class="btn ghost" href="{{ url_for('editar', pid=p.id) }}">Editar</a>
         <form method="post" action="{{ url_for('excluir', pid=p.id) }}" data-confirm="Excluir “{{ p.nome }}” e todas as fotos?">

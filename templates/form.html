@@ -13,7 +13,7 @@
     <label>Nome<input name="nome" required value="{{ p.nome if p }}"></label>
     <div class="duas">
       <label>Preço (R$)<input name="preco" inputmode="decimal" placeholder="49,90" value="{{ ('%.2f' % p.preco).replace('.', ',') if p and p.preco is not none }}"></label>
-      <label>Categoria<input name="categoria" placeholder="Ex.: Decoração" value="{{ p.categoria if p and p.categoria }}"></label>
+      <label>Categorias (separe por vírgula)<input name="categorias" placeholder="Ex.: Decoração, Organização" value="{{ categorias|join(', ') }}"></label>
     </div>
     <label>Descrição<textarea name="descricao" rows="6" placeholder="Material, medidas, tempo de produção…">{{ p.descricao if p and p.descricao }}</textarea></label>
 

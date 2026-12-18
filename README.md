@@ -25,6 +25,8 @@ python app.py
 
 Abra http://127.0.0.1:5000.
 
+Ao cadastrar ou editar um produto, informe várias categorias separadas por vírgula (por exemplo: `Decoração, Organização`). Os filtros da loja exibem cada categoria como uma tag; os produtos existentes mantêm sua categoria atual.
+
 ## Publicar pelo GitHub no Render
 
 1. Envie o projeto para um repositório no GitHub. O `.env` local é ignorado; não force sua inclusão.

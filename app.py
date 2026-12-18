@@ -80,13 +80,59 @@ def iniciar_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             produto_id INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
             arquivo TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS produto_categorias(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            produto_id INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+            categoria TEXT NOT NULL,
+            UNIQUE(produto_id, categoria));
+        INSERT OR IGNORE INTO produto_categorias(produto_id, categoria)
+        SELECT id, TRIM(categoria) FROM produtos
+        WHERE categoria IS NOT NULL AND TRIM(categoria) != '';
         """)
 
 
 def produtos_com_capa(where="", args=()):
-    return db().execute(f"""
+    produtos = db().execute(f"""
         SELECT p.*, (SELECT arquivo FROM imagens WHERE produto_id=p.id ORDER BY id LIMIT 1) AS capa
         FROM produtos p {where} ORDER BY p.id DESC""", args).fetchall()
+    if not produtos:
+        return []
+    ids = [p["id"] for p in produtos]
+    placeholders = ",".join("?" for _ in ids)
+    categorias_por_produto = {}
+    for row in db().execute(
+            f"SELECT produto_id, categoria FROM produto_categorias "
+            f"WHERE produto_id IN ({placeholders}) ORDER BY id", ids):
+        categorias_por_produto.setdefault(row["produto_id"], []).append(row["categoria"])
+    return [
+        dict(p, categorias=categorias_por_produto.get(p["id"], []))
+        for p in produtos
+    ]
+
+
+def categorias_do_produto(produto_id):
+    return [r["categoria"] for r in db().execute(
+        "SELECT categoria FROM produto_categorias WHERE produto_id=? ORDER BY id",
+        (produto_id,))]
+
+
+def categorias_do_form():
+    categorias = []
+    encontradas = set()
+    for valor in request.form.get("categorias", "").split(","):
+        categoria = valor.strip()
+        chave = categoria.casefold()
+        if categoria and chave not in encontradas:
+            categorias.append(categoria)
+            encontradas.add(chave)
+    return categorias
+
+
+def salvar_categorias(produto_id, categorias):
+    db().execute("DELETE FROM produto_categorias WHERE produto_id=?", (produto_id,))
+    db().executemany(
+        "INSERT INTO produto_categorias(produto_id, categoria) VALUES(?,?)",
+        [(produto_id, categoria) for categoria in categorias])
 
 
 # ---------- segurança ----------
@@ -155,11 +201,13 @@ def index():
         where.append("(p.nome LIKE ? OR p.descricao LIKE ?)")
         args += [f"%{q}%"] * 2
     if cat:
-        where.append("p.categoria = ?")
+        where.append(
+            "EXISTS (SELECT 1 FROM produto_categorias pc "
+            "WHERE pc.produto_id=p.id AND pc.categoria=?)")
         args.append(cat)
     produtos = produtos_com_capa("WHERE " + " AND ".join(where) if where else "", args)
     categorias = [r[0] for r in db().execute(
-        "SELECT DISTINCT categoria FROM produtos WHERE categoria != '' ORDER BY categoria")]
+        "SELECT DISTINCT categoria FROM produto_categorias ORDER BY categoria")]
     return render_template("index.html", produtos=produtos, categorias=categorias, q=q, cat=cat)
 
 
@@ -169,7 +217,8 @@ def produto(pid):
     if not p:
         abort(404)
     imgs = db().execute("SELECT * FROM imagens WHERE produto_id=? ORDER BY id", (pid,)).fetchall()
-    return render_template("produto.html", p=p, imgs=imgs)
+    return render_template(
+        "produto.html", p=p, imgs=imgs, categorias=categorias_do_produto(pid))
 
 
 # ---------- admin ----------
@@ -207,16 +256,20 @@ def admin():
 def novo():
     if request.method == "POST":
         nome = request.form.get("nome", "").strip()
+        categorias = categorias_do_form()
         if not nome:
-            return render_template("form.html", p=None, imgs=[], erro="Dê um nome ao produto.")
+            return render_template(
+                "form.html", p=None, imgs=[], categorias=categorias,
+                erro="Dê um nome ao produto.")
         cur = db().execute(
             "INSERT INTO produtos(nome, preco, categoria, descricao) VALUES(?,?,?,?)",
-            (nome, preco_do_form(), request.form.get("categoria", "").strip(),
+            (nome, preco_do_form(), categorias[0] if categorias else "",
              request.form.get("descricao", "").strip()))
+        salvar_categorias(cur.lastrowid, categorias)
         salvar_imagens(cur.lastrowid, request.files.getlist("imagens"))
         db().commit()
         return redirect(url_for("admin"))
-    return render_template("form.html", p=None, imgs=[])
+    return render_template("form.html", p=None, imgs=[], categorias=[])
 
 
 @app.route("/admin/<int:pid>/editar", methods=["GET", "POST"])
@@ -227,15 +280,18 @@ def editar(pid):
         abort(404)
     if request.method == "POST":
         nome = request.form.get("nome", "").strip() or p["nome"]
+        categorias = categorias_do_form()
         db().execute(
             "UPDATE produtos SET nome=?, preco=?, categoria=?, descricao=? WHERE id=?",
-            (nome, preco_do_form(), request.form.get("categoria", "").strip(),
+            (nome, preco_do_form(), categorias[0] if categorias else "",
              request.form.get("descricao", "").strip(), pid))
+        salvar_categorias(pid, categorias)
         salvar_imagens(pid, request.files.getlist("imagens"))
         db().commit()
         return redirect(url_for("admin"))
     imgs = db().execute("SELECT * FROM imagens WHERE produto_id=? ORDER BY id", (pid,)).fetchall()
-    return render_template("form.html", p=p, imgs=imgs)
+    return render_template(
+        "form.html", p=p, imgs=imgs, categorias=categorias_do_produto(pid))
 
 
 def apagar_arquivo(nome):

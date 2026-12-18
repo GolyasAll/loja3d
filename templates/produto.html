@@ -22,7 +22,11 @@
     {% endif %}
   </div>
   <div class="dados">
-    {% if p.categoria %}<span class="chip static">{{ p.categoria }}</span>{% endif %}
+    {% if categorias %}
+    <div class="filtros">
+      {% for c in categorias %}<a class="chip" href="{{ url_for('index', cat=c) }}#produtos">{{ c }}</a>{% endfor %}
+    </div>
+    {% endif %}
     <h1>{{ p.nome }}</h1>
     <p class="preco grande">{{ p.preco | brl }}</p>
     <div class="desc">{{ p.descricao or "Sem descrição." }}</div>
