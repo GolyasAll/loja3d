@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ loja }} — peças impressas em 3D{% endblock %}</title>
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  <button id="dot" class="dot" type="button" aria-label="Acesso restrito"
+          data-admin="{{ 1 if session.admin else 0 }}" data-url="{{ url_for('admin') if session.admin else '' }}"></button>
+
+  <dialog id="login" class="login">
+    <form id="login-form" autocomplete="off">
+      <h2>Acesso da loja</h2>
+      <label>Usuário<input name="usuario" required autocomplete="username"></label>
+      <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+      <p class="erro" id="login-erro" role="alert"></p>
+      <div class="row">
+        <button type="button" class="btn ghost" id="login-cancel">Cancelar</button>
+        <button class="btn">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  {% block content %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

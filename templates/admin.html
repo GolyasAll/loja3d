@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Painel — {{ loja }}{% endblock %}
+{% block content %}
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
+  <div class="row">
+    <a class="btn ghost" href="{{ url_for('index') }}">Ver site</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost">Sair</button></form>
+  </div>
+</header>
+<main class="wrap">
+  <div class="admin-head">
+    <h1>Produtos ({{ produtos|length }})</h1>
+    <a class="btn" href="{{ url_for('novo') }}">Novo produto</a>
+  </div>
+  {% if produtos %}
+  <div class="lista">
+    {% for p in produtos %}
+    <div class="linha">
+      <div class="mini-thumb">{% if p.capa %}<img src="{{ url_for('static', filename='uploads/' ~ p.capa) }}" alt="">{% else %}<span class="sem-foto"></span>{% endif %}</div>
+      <div class="linha-info"><strong>{{ p.nome }}</strong><span>{{ p.preco | brl }}{% if p.categoria %} · {{ p.categoria }}{% endif %}</span></div>
+      <div class="row">
+        <a class="btn ghost" href="{{ url_for('editar', pid=p.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('excluir', pid=p.id) }}" data-confirm="Excluir “{{ p.nome }}” e todas as fotos?">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn danger">Excluir</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="vazio">Nenhum produto ainda. Cadastre o primeiro com “Novo produto”.</p>
+  {% endif %}
+</main>
+{% endblock %}

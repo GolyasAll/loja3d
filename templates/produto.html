@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ p.nome }} — {{ loja }}{% endblock %}
+{% block content %}
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
+  <a class="voltar" href="{{ url_for('index') }}#produtos">Voltar aos produtos</a>
+</header>
+<main class="wrap detalhe">
+  <div class="galeria">
+    <div class="principal">
+      {% if imgs %}<img id="foto-principal" src="{{ url_for('static', filename='uploads/' ~ imgs[0].arquivo) }}" alt="{{ p.nome }}">
+      {% else %}<span class="sem-foto"></span>{% endif %}
+    </div>
+    {% if imgs|length > 1 %}
+    <div class="minis">
+      {% for i in imgs %}
+      <button type="button" class="mini {{ 'on' if loop.first }}" data-src="{{ url_for('static', filename='uploads/' ~ i.arquivo) }}">
+        <img src="{{ url_for('static', filename='uploads/' ~ i.arquivo) }}" alt="Foto {{ loop.index }} de {{ p.nome }}">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="dados">
+    {% if p.categoria %}<span class="chip static">{{ p.categoria }}</span>{% endif %}
+    <h1>{{ p.nome }}</h1>
+    <p class="preco grande">{{ p.preco | brl }}</p>
+    <div class="desc">{{ p.descricao or "Sem descrição." }}</div>
+    {% if whatsapp %}
+    <a class="btn" target="_blank" rel="noopener"
+       href="https://wa.me/{{ whatsapp }}?text={{ ('Olá! Tenho interesse em: ' ~ p.nome) | urlencode }}">Pedir pelo WhatsApp</a>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

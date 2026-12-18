@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="top">
+  <a class="logo" href="{{ url_for('index') }}">{{ loja }}</a>
+  <form class="busca" method="get" action="{{ url_for('index') }}#produtos">
+    {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar peça" aria-label="Buscar peça">
+  </form>
+</header>
+
+<section class="hero">
+  <div class="hero-txt">
+    <h1>Peças impressas<br>camada por camada.</h1>
+    <p>Utilidades, decoração e projetos sob medida, feitos em impressora 3D e entregues prontos para usar.</p>
+    <a class="btn" href="#produtos">Ver produtos</a>
+  </div>
+  <div class="printer" id="printer" aria-hidden="true">
+    <div class="stack" id="stack"></div>
+    <div class="nozzle" id="nozzle"></div>
+    <div class="bed"></div>
+  </div>
+</section>
+
+<main id="produtos" class="wrap">
+  <div class="filtros">
+    <a class="chip {{ 'on' if not cat }}" href="{{ url_for('index', q=q or None) }}#produtos">Tudo</a>
+    {% for c in categorias %}
+      <a class="chip {{ 'on' if c == cat }}" href="{{ url_for('index', cat=c, q=q or None) }}#produtos">{{ c }}</a>
+    {% endfor %}
+  </div>
+
+  {% if produtos %}
+  <div class="grid">
+    {% for p in produtos %}
+    <a class="card" href="{{ url_for('produto', pid=p.id) }}">
+      <div class="thumb">
+        {% if p.capa %}<img loading="lazy" src="{{ url_for('static', filename='uploads/' ~ p.capa) }}" alt="{{ p.nome }}">
+        {% else %}<span class="sem-foto"></span>{% endif %}
+      </div>
+      <div class="info">
+        <h3>{{ p.nome }}</h3>
+        <span class="preco">{{ p.preco | brl }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="vazio">{% if q or cat %}Nenhuma peça encontrada. Tente outra busca ou veja tudo.{% else %}Os primeiros produtos aparecem aqui assim que forem cadastrados.{% endif %}</p>
+  {% endif %}
+</main>
+<footer class="foot">{{ loja }} · impressão 3D</footer>
+{% endblock %}
